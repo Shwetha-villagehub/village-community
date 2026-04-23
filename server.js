@@ -26,18 +26,22 @@ const MONGODB_URI =
   process.env.MONGODB_URI ||
   process.env.MONGO_URL ||
   'mongodb://localhost:27017/villagecommunity';
+const uploadRoot =
+  process.env.UPLOAD_DIR ||
+  path.join(process.env.RENDER_DISK_ROOT || __dirname, 'public', 'uploads');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Ensure uploads directory exists
-const uploadDir = path.join(__dirname, 'public/uploads'); // Changed to public/uploads
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir);
+if (!fs.existsSync(uploadRoot)) {
+  fs.mkdirSync(uploadRoot, { recursive: true });
 }
-app.use('/public/uploads', express.static(uploadDir)); // Serve static files from public/uploads
+app.use('/public/uploads', express.static(uploadRoot));
 
 // --- Security Middleware ---
 app.use(helmet()); // Set various HTTP headers for security
@@ -51,11 +55,6 @@ const apiLimiter = rateLimit({
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
 app.use('/api/', apiLimiter); // Apply to all API routes
-
-// --- MongoDB Connection ---
-mongoose.connect(MONGODB_URI)
-  .then(() => console.log('MongoDB connected successfully'))
-  .catch(err => console.error('MongoDB connection error:', err));
 
 // Job Application Schema
 const JobApplicationSchema = new mongoose.Schema({
@@ -89,13 +88,17 @@ app.get('/api/orders', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+  res.json({
+    status: 'ok',
+    environment: process.env.NODE_ENV || 'development',
+    uploadsPath: uploadRoot,
+  });
 });
 
 // Resume Upload Configuration
 const resumeStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'public/uploads/resumes';
+    const dir = path.join(uploadRoot, 'resumes');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -149,4 +152,15 @@ app.use((err, req, res, next) => {
 // The MediaGallery and MediaUpload components will be updated to use the new videoRoutes
 // For now, let's keep the server running with the new setup.
 
-app.listen(PORT, () => console.log(`Backend running at http://localhost:${PORT}`));
+const startServer = async () => {
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log('MongoDB connected successfully');
+    app.listen(PORT, () => console.log(`Backend running at http://localhost:${PORT}`));
+  } catch (err) {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  }
+};
+
+startServer();

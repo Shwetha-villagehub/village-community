@@ -44,7 +44,7 @@ This project uses `concurrently` to run both the frontend and backend servers to
   ```bash
   # Starts Vite frontend on port 5173
   # Starts Express server on port 5000
-  npm start
+  npm run dev:full
   ```
 
 - Or manually run them separately:
@@ -55,6 +55,33 @@ This project uses `concurrently` to run both the frontend and backend servers to
   # Start API
   npm run server
   ```
+
+## Deploying To Render
+
+This repository is configured to run on Render as a single Node web service that builds the Vite frontend and serves it from Express.
+
+1. Push the project to GitHub.
+2. In Render, create a new `Blueprint` or `Web Service` from the repo.
+3. Render will use:
+   ```bash
+   build: npm ci && npm run build
+   start: npm start
+   ```
+4. Add these environment variables in Render:
+   ```env
+   MONGODB_URI=your_mongodb_atlas_connection_string
+   JWT_SECRET=your_long_random_secret
+   VITE_SUPABASE_URL=your_supabase_project_url
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
+
+### Important Note About Uploads
+
+Product images and resumes are stored on the local filesystem. On a free Render web service, local files are ephemeral and may disappear after a redeploy or restart.
+
+For persistent uploads, use one of these:
+- Attach a Render disk and set `UPLOAD_DIR` to the mounted uploads folder.
+- Move uploads to cloud storage such as Cloudinary, S3, or Supabase Storage.
 
 ## Folder Structure
 
