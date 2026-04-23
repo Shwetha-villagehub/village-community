@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from './src/context/AuthContext.jsx';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, ShoppingBag, Briefcase, User, TrendingUp, Home } from 'lucide-react';
+import { API_BASE_URL } from './src/services/config.js';
 
 const UserDashboard = () => {
   const { user, logout } = useAuth();
@@ -26,7 +27,7 @@ const UserDashboard = () => {
       const token = localStorage.getItem('token');
       
       // Fetch orders
-      const ordersResponse = await fetch('http://localhost:5000/api/orders', {
+      const ordersResponse = await fetch(`${API_BASE_URL}/orders`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (ordersResponse.ok) {
@@ -35,7 +36,7 @@ const UserDashboard = () => {
       }
 
       // Fetch jobs
-      const jobsResponse = await fetch('http://localhost:5000/api/jobs', {
+      const jobsResponse = await fetch(`${API_BASE_URL}/jobs`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (jobsResponse.ok) {

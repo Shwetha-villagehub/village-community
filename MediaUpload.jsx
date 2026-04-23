@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, X, FileImage, Film, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { API_URL } from './src/services/config.js';
 
 const MediaUpload = ({ onUploadSuccess }) => {
   const [file, setFile] = useState(null);
@@ -8,8 +9,6 @@ const MediaUpload = ({ onUploadSuccess }) => {
   const [status, setStatus] = useState('idle'); // idle, uploading, success, error
   const [errorMessage, setErrorMessage] = useState('');
   const fileInputRef = useRef(null);
-
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
@@ -47,7 +46,7 @@ const MediaUpload = ({ onUploadSuccess }) => {
 
     try {
       // Replace with your actual API endpoint
-      const response = await fetch(`${API_BASE_URL}/api/media/upload`, {
+      const response = await fetch(`${API_URL}/api/media/upload`, {
         method: 'POST',
         body: formData,
       });

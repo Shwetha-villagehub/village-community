@@ -3,6 +3,7 @@ import { Users, Layout, ShieldAlert, TrendingUp, Trash2, XCircle, CheckCircle2, 
 import { useAuth } from './src/context/AuthContext.jsx';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { API_URL } from './src/services/config.js';
 
 const AdminDashboard = () => {
   const { user, token } = useAuth();
@@ -11,8 +12,6 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   const stats = [
     { label: "Active Villagers", value: users.length.toString(), icon: <Users />, color: "bg-futuristic-blue" },

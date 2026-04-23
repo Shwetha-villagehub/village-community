@@ -1,6 +1,7 @@
 import express from 'express';
 import Product from '../models/Product.js';
 import { protect, authorize } from '../middleware/authMiddleware.js';
+import { upload } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
@@ -24,12 +25,21 @@ router.get('/', async (req, res) => {
 // @route   POST /api/products
 // @desc    Add a product
 // @access  Private Admin
-router.post('/', protect, authorize(['admin']), async (req, res) => {
+router.post('/', protect, authorize(['admin']), upload.single('image'), async (req, res) => {
   try {
     const { name, price, description, image, sellerName, category, stock } = req.body;
-    const product = new Product({ name, price, description, image, sellerName, category, stock });
+    const uploadedImagePath = req.file ? `/public/uploads/${req.file.filename}` : image;
+    const product = new Product({
+      name,
+      price: Number(price),
+      description,
+      image: uploadedImagePath,
+      sellerName,
+      category,
+      stock: Number(stock || 0),
+    });
     await product.save();
-    res.status(201).json(product);
+    res.status(201).json({ message: 'Product listed successfully!', product });
   } catch (error) {
     res.status(500).send('Server Error');
   }

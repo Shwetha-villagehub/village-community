@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Package, Upload, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from './src/context/AuthContext.jsx';
+import { API_URL } from './src/services/config.js';
 
 const ProductUploadForm = () => {
   const [formData, setFormData] = useState({
@@ -20,7 +21,6 @@ const ProductUploadForm = () => {
   const navigate = useNavigate();
   const { token } = useAuth();
 
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
   const categories = ['Vegetables', 'Fruits', 'Dairy products', 'Grains', 'Handicrafts', 'Homemade items'];
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });

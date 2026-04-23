@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { API_URL } from './src/services/config.js';
 
 const Gallery = () => {
   const [mediaItems, setMediaItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
   useEffect(() => {
     const fetchMedia = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/media`);
+        const response = await fetch(`${API_URL}/api/media`);
         const data = await response.json();
         setMediaItems(data);
       } catch (err) {
@@ -38,7 +37,7 @@ const Gallery = () => {
           >
             {item.type === 'video' ? (
               <video 
-                src={`${API_BASE_URL}${item.url}`} 
+                src={`${API_URL}${item.url}`} 
                 className="w-full h-auto"
                 onMouseEnter={e => e.target.play()}
                 onMouseLeave={e => { e.target.pause(); e.target.currentTime = 0; }}
@@ -46,7 +45,7 @@ const Gallery = () => {
                 loop
               />
             ) : (
-              <img src={`${API_BASE_URL}${item.url}`} alt="Village life" className="w-full h-auto transition-transform duration-700 group-hover:scale-110" />
+              <img src={`${API_URL}${item.url}`} alt="Village life" className="w-full h-auto transition-transform duration-700 group-hover:scale-110" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
                <p className="text-white text-sm font-sans">{item.name || 'Community Moment'}</p>

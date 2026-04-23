@@ -7,6 +7,9 @@ import mongoose from 'mongoose';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 // Import new routes
 import authRoutes from './routes/authRoutes.js';
@@ -19,9 +22,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // --- Configuration ---
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/villagecommunity';
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  process.env.MONGO_URL ||
+  'mongodb://localhost:27017/villagecommunity';
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
@@ -74,6 +80,18 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 
+app.get('/api/jobs', (req, res) => {
+  res.json([]);
+});
+
+app.get('/api/orders', (req, res) => {
+  res.json([]);
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 // Resume Upload Configuration
 const resumeStorage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -109,6 +127,15 @@ app.get('/api/admin/job-applications', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+const distDir = path.join(__dirname, 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+
+  app.get(/^(?!\/api).*/, (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 // --- Error Handling Middleware (optional, but good practice) ---
 app.use((err, req, res, next) => {

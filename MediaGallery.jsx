@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from './src/services/config.js';
 
 const MediaGallery = () => {
   const [media, setMedia] = useState([]);
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-
-  const API_URL = 'http://localhost:5000';
 
   useEffect(() => {
     fetchMedia();

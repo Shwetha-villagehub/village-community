@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { MapPin, Clock, X, Send, Phone, FileText, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
+import { API_URL } from './src/services/config.js';
 
 const JobBoard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,8 +20,6 @@ const JobBoard = () => {
 
   const [filterType, setFilterType] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   const categories = ['All', 'Full-time', 'Part-time', 'Contract'];
 

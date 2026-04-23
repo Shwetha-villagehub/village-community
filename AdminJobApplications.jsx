@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FileText, Phone, Mail, Calendar } from 'lucide-react';
+import { API_URL } from './src/services/config.js';
 
 const AdminJobApplications = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
   useEffect(() => {
     const fetchApplications = async () => {
       try {
