@@ -1,0 +1,125 @@
+import express from 'express';
+import cors from 'cors';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import mongoose from 'mongoose';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { fileURLToPath } from 'url';
+
+// Import new routes
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// --- Configuration ---
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/villagecommunity';
+const app = express();
+const PORT = 5000;
+
+app.use(cors());
+app.use(express.json());
+
+// Ensure uploads directory exists
+const uploadDir = path.join(__dirname, 'public/uploads'); // Changed to public/uploads
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir);
+}
+app.use('/public/uploads', express.static(uploadDir)); // Serve static files from public/uploads
+
+// --- Security Middleware ---
+app.use(helmet()); // Set various HTTP headers for security
+
+// Rate limiting to prevent brute-force attacks
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Max 100 requests per 15 minutes per IP
+  message: 'Too many requests from this IP, please try again after 15 minutes',
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+});
+app.use('/api/', apiLimiter); // Apply to all API routes
+
+// --- MongoDB Connection ---
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('MongoDB connected successfully'))
+  .catch(err => console.error('MongoDB connection error:', err));
+
+// Job Application Schema
+const JobApplicationSchema = new mongoose.Schema({
+  jobId: Number,
+  jobTitle: String,
+  fullName: String,
+  phone: String,
+  email: String,
+  message: String,
+  resumePath: String,
+  appliedAt: { type: Date, default: Date.now }
+});
+const JobApplication = mongoose.model('JobApplication', JobApplicationSchema);
+
+// Note: For production, consider cloud storage (AWS S3, Google Cloud Storage)
+// or MongoDB GridFS for large files instead of local file system.
+
+// --- API Routes ---
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
+
+// Resume Upload Configuration
+const resumeStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = 'public/uploads/resumes';
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+const uploadResume = multer({ storage: resumeStorage });
+
+app.post('/api/jobs/apply', uploadResume.single('resume'), async (req, res) => {
+  try {
+    const application = new JobApplication({
+      ...req.body,
+      resumePath: req.file ? req.file.path : null
+    });
+    await application.save();
+    res.status(201).json({ message: 'Application submitted successfully' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/job-applications', async (req, res) => {
+  try {
+    const applications = await JobApplication.find().sort({ appliedAt: -1 });
+    res.json(applications);
+  } catch (err) {
+    console.error('Error fetching applications:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// --- Error Handling Middleware (optional, but good practice) ---
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).send('Something broke!');
+});
+
+
+
+// Remove the old in-memory mediaDb and its routes
+// The MediaGallery and MediaUpload components will be updated to use the new videoRoutes
+// For now, let's keep the server running with the new setup.
+
+app.listen(PORT, () => console.log(`Backend running at http://localhost:${PORT}`));
