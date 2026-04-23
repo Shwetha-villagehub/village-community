@@ -124,6 +124,7 @@ dist
 # Windows OS
 Thumbs.db
 Desktop.ini
+.vscode/
 
 # Vite
 dist-ssr
