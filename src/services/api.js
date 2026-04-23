@@ -86,7 +86,7 @@ export const jobsAPI = {
   },
 
   apply: async (jobId, token) => {
-    const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/apply`, {
+    const response = await fetch(`${API_BASE_URL}/jobs/apply`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,

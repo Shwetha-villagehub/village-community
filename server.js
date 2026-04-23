@@ -17,6 +17,7 @@ import userRoutes from './routes/userRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
+import mediaRoutes from './routes/mediaRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,6 +25,7 @@ const __dirname = path.dirname(__filename);
 // --- Configuration ---
 const MONGODB_URI =
   process.env.MONGODB_URI ||
+  process.env.MONGODB_URL ||
   process.env.MONGO_URL ||
   'mongodb://localhost:27017/villagecommunity';
 const uploadRoot =
@@ -78,6 +80,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/media', mediaRoutes);
 
 app.get('/api/jobs', (req, res) => {
   res.json([]);
@@ -154,11 +157,26 @@ app.use((err, req, res, next) => {
 
 const startServer = async () => {
   try {
-    await mongoose.connect(MONGODB_URI);
-    console.log('MongoDB connected successfully');
-    app.listen(PORT, () => console.log(`Backend running at http://localhost:${PORT}`));
+    // MongoDB connection with optimized settings for Atlas
+    await mongoose.connect(MONGODB_URI, {
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      maxIdleTimeMS: 60000,
+      connectTimeoutMS: 60000,      // 60 seconds for initial connection
+      socketTimeoutMS: 120000,      // 120 seconds for socket operations
+      serverSelectionTimeoutMS: 60000, // 60 seconds to find a primary
+      retryWrites: true,
+      retryReads: true,
+      w: 'majority',
+      family: 4  // Force IPv4 only
+    });
+    
+    console.log('✅ MongoDB connected successfully!');
+    console.log(`Connection pool: min=2, max=10`);
+    
+    app.listen(PORT, () => console.log(`🚀 Backend running at http://localhost:${PORT}`));
   } catch (err) {
-    console.error('MongoDB connection error:', err);
+    console.error('❌ MongoDB connection error:', err.message);
     process.exit(1);
   }
 };
